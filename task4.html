@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DreamFlow Tasks</title>
+
+<!-- Google Font -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+  body {
+    font-family: 'Poppins', sans-serif;
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background: linear-gradient(135deg, #3b2667, #bc78ec, #6b39b6, #9572ff);
+    background-size: 400% 400%;
+    animation: gradientMove 10s ease infinite;
+  }
+
+  @keyframes gradientMove {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .container {
+    width: 400px;
+    background: rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(12px);
+    padding: 28px;
+    border-radius: 22px;
+    box-shadow: 0 10px 35px rgba(0,0,0,0.4);
+    animation: fadeIn 0.6s ease;
+    border: 1px solid rgba(255,255,255,0.25);
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 2.2rem;
+    color: #ffffff;
+    margin-bottom: 22px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-shadow: 0 0 12px rgba(255,255,255,0.5);
+  }
+
+  .input-section {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  input[type="text"], input[type="datetime-local"] {
+    flex: 1;
+    padding: 11px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.4);
+    background: rgba(255,255,255,0.3);
+    color: #fff;
+    font-size: 0.95rem;
+    outline: none;
+    transition: 0.3s;
+  }
+
+  input::placeholder { color: #ededed; }
+
+  input:focus {
+    border-color: #fff;
+    box-shadow: 0 0 8px rgba(255,255,255,0.7);
+  }
+
+  button {
+    padding: 10px 14px;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #7b2ff7, #f107a3);
+    color: white;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: bold;
+    transition: 0.3s;
+  }
+
+  button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 5px 15px rgba(240, 97, 255, 0.5);
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+    max-height: 290px;
+    overflow-y: auto;
+  }
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255,255,255,0.25);
+    padding: 10px;
+    margin-bottom: 10px;
+    border-radius: 14px;
+    transition: 0.3s;
+    font-size: 1rem;
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.35);
+  }
+
+  li:hover {
+    transform: scale(1.02);
+    box-shadow: 0 6px 15px rgba(0,0,0,0.25);
+  }
+
+  li.completed {
+    background: rgba(144,255,144,0.35);
+    text-decoration: line-through;
+    color: #d7ffd7;
+    font-style: italic;
+  }
+
+  .actions button {
+    margin-left: 6px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .actions .done { background: #4cd964; }
+  .actions .edit { background: #ffcc3f; }
+  .actions .delete { background: #ff4d4d; }
+
+  .actions .done:hover { background: #36b94c; }
+  .actions .edit:hover { background: #f5b300; }
+  .actions .delete:hover { background: #e03131; }
+
+  .task-text span {
+    display: block;
+    margin-top: 3px;
+    font-size: 0.8rem;
+    color: #eee;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>DreamFlow Tasks ✨</h1>
+
+  <div class="input-section">
+    <input type="text" id="taskInput" placeholder="Task name">
+    <input type="datetime-local" id="taskDateTime">
+    <button id="addTaskBtn">Add</button>
+  </div>
+
+  <ul id="taskList"></ul>
+</div>
+
+<script>
+const taskInput = document.getElementById("taskInput");
+const taskDateTime = document.getElementById("taskDateTime");
+const addTaskBtn = document.getElementById("addTaskBtn");
+const taskList = document.getElementById("taskList");
+
+let tasks = [];
+
+function renderTasks() {
+  taskList.innerHTML = "";
+  tasks.forEach((task, index) => {
+    const li = document.createElement("li");
+    li.className = task.completed ? "completed" : "";
+
+    const taskText = document.createElement("div");
+    taskText.className = "task-text";
+    taskText.innerHTML =
+      `<strong>${task.name}</strong>` +
+      (task.datetime ? `<span>${task.datetime}</span>` : "");
+
+    const actions = document.createElement("div");
+    actions.className = "actions";
+
+    const completeBtn = document.createElement("button");
+    completeBtn.textContent = "✔";
+    completeBtn.className = "done";
+    completeBtn.onclick = () => toggleComplete(index);
+
+    const editBtn = document.createElement("button");
+    editBtn.textContent = "Edit";
+    editBtn.className = "edit";
+    editBtn.onclick = () => editTask(index);
+
+    const deleteBtn = document.createElement("button");
+    deleteBtn.textContent = "Del";
+    deleteBtn.className = "delete";
+    deleteBtn.onclick = () => deleteTask(index);
+
+    actions.appendChild(completeBtn);
+    actions.appendChild(editBtn);
+    actions.appendChild(deleteBtn);
+
+    li.appendChild(taskText);
+    li.appendChild(actions);
+
+    taskList.appendChild(li);
+  });
+}
+
+addTaskBtn.addEventListener("click", () => {
+  const name = taskInput.value.trim();
+  const datetime = taskDateTime.value ? new Date(taskDateTime.value).toLocaleString() : null;
+
+  if (name) {
+    tasks.push({ name, datetime, completed: false });
+    taskInput.value = "";
+    taskDateTime.value = "";
+    renderTasks();
+  } else {
+    alert("Task name cannot be empty!");
+  }
+});
+
+function toggleComplete(index) {
+  tasks[index].completed = !tasks[index].completed;
+  renderTasks();
+}
+
+function editTask(index) {
+  const newName = prompt("Edit task:", tasks[index].name);
+  if (newName) {
+    tasks[index].name = newName;
+    renderTasks();
+  }
+}
+
+function deleteTask(index) {
+  tasks.splice(index, 1);
+  renderTasks();
+}
+</script>
+
+</body>
+</html>
